@@ -1,0 +1,17 @@
+/* OutlierList.css */
+.outlier-list {
+    background: white;
+    padding: 1rem;
+    border-radius: 8px;
+    box-shadow: 0 0 8px rgba(0, 0, 0, 0.05);
+  }
+  
+  .outlier-item {
+    padding: 0.25rem 0;
+    border-bottom: 1px solid #eee;
+  }
+  
+  .outlier-item:last-child {
+    border-bottom: none;
+  }
+  

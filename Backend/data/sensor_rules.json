@@ -1,0 +1,18 @@
+{
+  "humidity": {
+    "outlier_min": 20,
+    "outlier_max": 80
+  },
+  "pressure": {
+    "outlier_min": 985.0,
+    "outlier_max": 1040.0
+  },
+  "temperature": {
+    "outlier_min": 0.0,
+    "outlier_max": 50.0
+  },
+  "sound": {
+    "outlier_min": 30,
+    "outlier_max": 85
+  }
+}

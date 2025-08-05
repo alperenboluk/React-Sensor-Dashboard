@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: data-collector
+  namespace: prod
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: data-collector
+  template:
+    metadata:
+      labels:
+        app: data-collector
+    spec:
+      containers:
+        - name: data-collector
+          image: registry.gitlab.com/venit-intern/fullstack/monitoring/data_collector:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: COMMIT_HASH
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.labels['gitlab.commit']
+      imagePullSecrets:
+        - name: gitlab-registry-secret

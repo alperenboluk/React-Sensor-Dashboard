@@ -1,0 +1,111 @@
+stages:
+  - lint
+  - unit-test
+  - build
+  - security
+  - e2e
+  - deploy
+  
+variables:
+  IMAGE_NAME: "$CI_REGISTRY_IMAGE/data_collector"
+  COMMIT_HASH: "$CI_COMMIT_SHORT_SHA"
+
+lint-job:
+  stage: lint
+  tags: 
+    - k8s-runner
+  image: python:3.12
+  before_script:
+    - pip install pylint paho-mqtt requests pymssql
+    - cd Backend
+  script:
+    - pylint data_collector/data_collector.py 
+  only:
+    - main
+
+unittest:
+  stage: unit-test
+  tags:
+    - k8s-runner
+  image: python:3.12
+  before_script:
+    - cd Backend
+    - pip install paho-mqtt requests pymssql
+  script:
+    - python -m unittest data_collector/data_collector_test.py
+  only:
+    - main
+
+build:
+  stage: build
+  tags:
+    - k8s-runner
+  image: docker:latest
+  services:
+    - docker:dind
+  before_script:
+  - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+  - cd Backend/data_collector
+  script:
+    - docker build -t $IMAGE_NAME:$COMMIT_HASH .
+    - docker push $IMAGE_NAME:$COMMIT_HASH
+  only:
+    - main
+
+bandit_scan:
+  stage: security
+  tags:
+    - k8s-runner
+  image: python:3.12
+  before_script:
+    - cd Backend/light_sensor
+    - pip install bandit
+  script:
+    - bandit -r . -f json -o bandit-report.json || true
+  artifacts:
+    paths:
+      - bandit-report.json 
+  only:
+    - main
+e2e_test:
+  stage: e2e
+  tags:
+    - marun_managed
+  image: docker:latest
+  services:
+    - name: docker:dind
+  before_script:
+    - cd Backend
+    - docker-compose down
+  script:
+    - docker-compose up --build -d 
+    - sleep 15
+    - docker exec data-collector pytest /app/e2e_test/e2e_test.py --maxfail=1 --disable-warnings
+  after_script:
+    - cd Backend
+    - ls
+    - docker logs database
+    - docker-compose down
+  only:
+    - main
+
+deploy:
+  stage: deploy
+  tags:
+    - k8s-runner
+  image: bitnami/kubectl
+  before_script:
+    - cd Backend/data_collector
+  script:
+  # Apply the deployment.yaml if it doesn't exist or update if it does
+  - kubectl -n prod get deployment data-collector || kubectl apply -f k8s/deployment.yaml
+  # Update the commit hash label in the deployment
+  - kubectl patch deployment data-collector -n prod --patch '{"spec":{"template":{"metadata":{"labels":{"gitlab.commit":"'"$COMMIT_HASH"'"}}}}}'
+  # Set the image of the deployment to use the new commit hash
+  - kubectl set image deployment/data-collector data-collector=$IMAGE_NAME:$COMMIT_HASH -n prod
+  # Wait for the rollout to complete
+  - kubectl rollout status deployment/data-collector --timeout=240s -n prod
+  # Apply the service configuration
+  - kubectl apply -f k8s/service.yaml
+  only:
+   - main

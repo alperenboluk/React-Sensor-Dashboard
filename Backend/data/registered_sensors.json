@@ -1,0 +1,27 @@
+{
+  "humidity-1": {
+    "type": "humidity",
+    "name": "venit",
+    "enabled": true
+  },
+  "humidity-2": {
+    "type": "humidity",
+    "name": "ev"
+  },
+  "pressure-1": {
+    "type": "pressure",
+    "name": "venit"
+  },
+  "temperature-1": {
+    "type": "temperature",
+    "name": "venit"
+  },
+  "humidity-3": {
+    "type": "humidity",
+    "name": "ev"
+  },
+  "sound-1": {
+    "type": "sound",
+    "name": "venit"
+  }
+}

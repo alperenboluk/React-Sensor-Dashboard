@@ -1,0 +1,42 @@
+{
+  "mqtt": {
+    "broker": "mqtt_broker",
+    "port": 1883
+  },
+  "sensors": {
+    "humidity": {
+      "sampling_rate": 2,
+      "failure_probability": 0.05,
+      "min_value": 0,
+      "max_value": 100
+    },
+    "pressure": {
+      "sampling_rate": 2,
+      "failure_probability": 0.05,
+      "min_value": 940.0,
+      "max_value": 1085.0
+    },
+    "temperature": {
+      "sampling_rate": 2,
+      "failure_probability": 0.05,
+      "min_value": -30.0,
+      "max_value": 70.0
+    },
+    "sound": {
+      "sampling_rate": 2,
+      "failure_probability": 0.05,
+      "min_value": 0,
+      "max_value": 120
+    }
+  },
+  "data_analyzer": {
+    "url": "http://data_analyzer:5000/analyze",
+    "sliding_window_size": 5
+  },
+  "Database": {
+    "DB_HOST": "database",
+    "DB_USER": "sa",
+    "DB_PASSWORD": "123456venit.",
+    "DB_NAME": "sensors_db"
+  }
+}

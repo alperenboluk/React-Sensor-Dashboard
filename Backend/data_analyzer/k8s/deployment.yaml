@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: data-analyzer
+  namespace: prod
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: data-analyzer
+  template:
+    metadata:
+      labels:
+        app: data-analyzer
+    spec:
+      containers:
+        - name: data-analyzer
+          image: registry.gitlab.com/venit-intern/fullstack/monitoring/data_analyzer:latest
+          ports:
+            - containerPort: 5000
+          env:
+            - name: COMMIT_HASH
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.labels['gitlab.commit']
+      imagePullSecrets:
+        - name: gitlab-registry-secret
